@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Customer Bank Portal</title>
+<style>
+    /* --- GLOBAL THEME (DARK) --- */
+    body { 
+        font-family: 'Segoe UI', sans-serif; 
+        background-color: #2c3e50; 
+        margin: 0; 
+        color: #ecf0f1; 
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    /* --- HEADER --- */
+    .app-header {
+        background-color: #34495e;
+        color: #ecf0f1;
+        padding: 15px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        border-bottom: 1px solid #465f76;
+    }
+    .brand { font-size: 1.5rem; font-weight: bold; color: #3498db; display: flex; align-items: center; gap: 10px; }
+    .nav-links { display: flex; gap: 20px; align-items: center; }
+    .nav-user { display: none; align-items: center; gap: 15px; }
+
+    /* --- FOOTER --- */
+    .app-footer {
+        background-color: #34495e;
+        color: #95a5a6;
+        text-align: center;
+        padding: 20px;
+        margin-top: auto; 
+        font-size: 0.9rem;
+        border-top: 1px solid #465f76;
+    }
+
+    /* --- CONTAINERS --- */
+    .main-content { padding: 40px 20px; flex: 1; }
+    
+    .container { 
+        background: #34495e; 
+        padding: 30px; 
+        border-radius: 8px; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3); 
+        margin: 0 auto; 
+    }
+    .auth-width { width: 350px; margin-top: 50px; }
+    .dash-width { max-width: 1100px; }
+
+    /* --- TYPOGRAPHY & FORMS --- */
+    h2, h3 { color: #ecf0f1; margin-top: 0; }
+    h3 { border-bottom: 2px solid #2c3e50; padding-bottom: 10px; font-size: 1.2em; color: #3498db; }
+    
+    label { font-size: 0.85em; font-weight: bold; color: #bdc3c7; display: block; margin-top: 10px; }
+    
+    input, select { width: 100%; padding: 12px; margin: 5px 0; border: none; border-radius: 4px; box-sizing: border-box; background: #ecf0f1; color: #2c3e50; }
+    
+    /* --- BUTTONS --- */
+    button { width: 100%; padding: 12px; background-color: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 15px; transition: 0.2s; }
+    button:hover { opacity: 0.9; transform: translateY(-1px); }
+    button.secondary { background-color: #7f8c8d; }
+    button.green { background-color: #27ae60; }
+    button.blue { background-color: #2980b9; }
+    
+    .btn-sm { padding: 8px 15px; font-size: 0.9em; margin: 0; width: auto; }
+
+    /* --- GRID & TABLES --- */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    
+    .card { 
+        background: #2c3e50; 
+        padding: 20px; 
+        border-radius: 8px; 
+        border: 1px solid #465f76; 
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #465f76; }
+    th { background-color: #253342; color: #bdc3c7; }
+    td { background-color: #2c3e50; color: #ecf0f1; }
+    
+    /* --- UTILS --- */
+    .hidden { display: none; }
+    .error { color: #c0392b; text-align: center; margin-top: 10px; }
+    .switch-link { text-align: center; margin-top: 15px; font-size: 0.9em; color: #bdc3c7; }
+    .switch-link a { color: #3498db; cursor: pointer; text-decoration: none; }
+
+    .balance-header { 
+        background: linear-gradient(135deg, #2980b9, #2c3e50); 
+        color: white; 
+        padding: 30px; 
+        border-radius: 8px; 
+        text-align: center; 
+        margin-bottom: 30px; 
+        box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    }
+    .balance-header h1 { margin: 5px 0; font-size: 2.5em; color: white; }
+    
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.8em; color: white; }
+    .bg-green { background: #27ae60; } .bg-red { background: #c0392b; } .bg-yellow { background: #f39c12; color: #2c3e50; }
+
+    .rate-box {
+        background-color: #34495e;
+        padding: 10px;
+        border-radius: 4px;
+        color: #27ae60;
+        font-weight: bold;
+        margin-top: 5px;
+        border: 1px solid #27ae60;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+    <div class="brand">
+        <span>🏦</span> MyFin Bank Customer
+    </div>
+    <div class="nav-links">
+        <div id="nav-user-panel" class="nav-user">
+            <span>Hello, <b id="display-name">User</b></span>
+            <button class="secondary btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+
+<div class="main-content">
+    
+    <div id="auth-container" class="container auth-width">
+        <div id="login-form">
+            <h2>🔐 Login</h2>
+            <input type="text" id="login-user" placeholder="Username">
+            <input type="password" id="login-pass" placeholder="Password">
+            <button class="blue" onclick="login()">Sign In to Banking</button>
+            <div class="switch-link">New here? <a onclick="toggleForms('register')">Create an account</a></div>
+        </div>
+
+        <div id="register-form" class="hidden">
+            <h2>📝 Register</h2>
+            <input type="text" id="reg-user" placeholder="Choose Username">
+            <input type="password" id="reg-pass" placeholder="Choose Password">
+            <input type="email" id="reg-email" placeholder="Email Address">
+            <button class="green" onclick="register()">Create Account</button>
+            <button class="secondary" onclick="toggleForms('login')">Back to Login</button>
+        </div>
+        <div id="auth-msg" class="error"></div>
+    </div>
+
+    <div id="dashboard-container" class="container dash-width hidden">
+        
+        <div class="balance-header">
+            <span>Available Balance</span>
+            <h1>$<span id="balance">0.00</span></h1>
+            <small>Customer ID: <span id="acc-id">...</span></small>
+            <div style="margin-top:15px">
+                <button style="width:auto; background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.5);" onclick="fetchBalance()">↻ Refresh Balance</button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 30px; border-left: 5px solid #f39c12;">
+            <h3>📂 My Portfolio Summary</h3>
+            <div class="grid">
+                <div>
+                    <h4 style="color:#bdc3c7">Fixed Deposits</h4>
+                    <div id="fd-list">Loading...</div>
+                </div>
+                <div>
+                    <h4 style="color:#bdc3c7">Recurring Deposits</h4>
+                    <div id="rd-list">Loading...</div>
+                </div>
+                <div>
+                    <h4 style="color:#bdc3c7">Active Loans</h4>
+                    <div id="loan-list">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <h3>💸 Wallet</h3>
+                <label>Action</label>
+                <select id="t-type" onchange="toggleTargetInput()">
+                    <option value="DEPOSIT">Deposit</option>
+                    <option value="WITHDRAW">Withdraw</option>
+                    <option value="TRANSFER">Transfer</option>
+                </select>
+                <label>Your Account ID</label>
+                <input type="number" id="t-source-acc" placeholder="Source Account ID">
+                <label>Amount</label>
+                <input type="number" id="t-amount" placeholder="0.00">
+                <div id="target-box" class="hidden">
+                    <label>Receiver ID</label>
+                    <input type="number" id="t-target" placeholder="Target Account ID">
+                </div>
+                <button class="green" onclick="transact()">Process Transaction</button>
+            </div>
+
+            <div class="card">
+                <h3>📈 New Investment</h3>
+                <label>Type</label>
+                <select id="inv-type" onchange="updateInterestRate()">
+                    <option value="fd">Fixed Deposit</option>
+                    <option value="rd">Recurring Deposit</option>
+                </select>
+                
+                <label>Interest Rate</label>
+                <div id="rate-display" class="rate-box">7.5%</div>
+
+                <label>Amount</label>
+                <input type="number" id="inv-amount" placeholder="Amount">
+                <label>Tenure (Months)</label>
+                <input type="number" id="inv-months" placeholder="Months">
+                <button class="blue" onclick="invest()">Open Account</button>
+            </div>
+
+            <div class="card">
+                <h3>💰 Request Loan</h3>
+                <label>Interest Rate</label>
+                <div id="rate-display" class="rate-box">10.5%</div>
+                <label>Amount</label>
+                <input type="number" id="loan-amt" placeholder="Amount">
+                <label>Tenure</label>
+                <input type="number" id="loan-months" placeholder="Months">
+                <button onclick="applyLoan()">Apply Now</button>
+            </div>
+
+            <div class="card">
+                <h3>🧮 EMI Calculator</h3>
+                <div style="display:flex; gap:5px;">
+                    <input type="number" id="calc-amt" placeholder="Amt">
+                    <input type="number" id="calc-rate" placeholder="Rate%">
+                    <input type="number" id="calc-months" placeholder="Mos">
+                </div>
+                <button class="secondary" onclick="calculateEMI()">Calculate</button>
+                <div style="text-align:center; margin-top:10px; font-size:1.2em; color:#27ae60">
+                    EMI: <span id="emi-result">0.00</span>
+                </div>
+                
+            </div>
+            
+            <div class="card" style="grid-column: span 2;"> <h3>💬 Help Desk</h3>
+    
+    <div id="chat-box" style="height: 200px; overflow-y: scroll; border: 1px solid #465f76; padding: 10px; background: #22303f; margin-bottom: 10px;">
+        <div style="text-align:center; color:#7f8c8d">Loading chat...</div>
+    </div>
+
+    <div style="display:flex; gap:10px;">
+        <input type="text" id="chat-msg" placeholder="Type your query...">
+        <button onclick="sendChat()" style="width: 20%; margin-top:5px;">Send</button>
+    </div>
+</div>
+        </div>
+    </div>
+</div>
+
+<footer class="app-footer">
+    &copy; 2025 MyFinBank Corporation. All rights reserved.<br>
+    <small>Secure Banking Portal | Privacy Policy | Terms of Service</small>
+</footer>
+
+<script th:inline="none">
+    // PERSISTENCE LOGIC
+    let jwtToken = localStorage.getItem('cust_token');
+    let currentUserId = localStorage.getItem('cust_id');
+    let currentUserName = localStorage.getItem('cust_name');
+
+    // Auto-Login on Page Load
+    window.onload = function() {
+        if(jwtToken && currentUserId) {
+            // Restore Session
+            document.getElementById("auth-container").classList.add("hidden");
+            document.getElementById("dashboard-container").classList.remove("hidden");
+            document.getElementById("nav-user-panel").style.display = "flex";
+            document.getElementById("display-name").innerText = currentUserName || "User";
+            document.getElementById("acc-id").innerText = currentUserId;
+            document.getElementById("t-source-acc").value = currentUserId; // Auto fill source ID
+            
+            fetchBalance();
+            fetchPortfolio(); 
+        }
+    };
+
+    function updateInterestRate() {
+        const type = document.getElementById("inv-type").value;
+        document.getElementById("rate-display").innerText = (type === 'fd') ? "7.5%" : "6.5%";
+    }
+
+    async function authFetch(url, options = {}) {
+        if (!options.headers) options.headers = {};
+        options.headers['Authorization'] = 'Bearer ' + jwtToken;
+        options.headers['Content-Type'] = 'application/json';
+        return fetch(url, options);
+    }
+
+    function toggleForms(view) {
+        document.getElementById('auth-msg').innerText = "";
+        document.getElementById('login-form').classList.toggle('hidden', view !== 'login');
+        document.getElementById('register-form').classList.toggle('hidden', view !== 'register');
+    }
+
+    function toggleTargetInput() {
+        const type = document.getElementById('t-type').value;
+        document.getElementById('target-box').style.display = (type === 'TRANSFER') ? 'block' : 'none';
+    }
+
+    async function login() {
+        const u = document.getElementById("login-user").value;
+        const p = document.getElementById("login-pass").value;
+
+        try {
+            const res = await fetch('/customers/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: u, password: p })
+            });
+
+            if (res.ok) {
+                const data = await res.json();
+                
+                // SAVE TO STORAGE
+                jwtToken = data.token;
+                currentUserId = data.id;
+                currentUserName = data.username;
+
+                localStorage.setItem('cust_token', jwtToken);
+                localStorage.setItem('cust_id', currentUserId);
+                localStorage.setItem('cust_name', currentUserName);
+                
+                // UI UPDATE
+                location.reload(); // Reload to trigger window.onload cleanly
+            } else {
+                document.getElementById('auth-msg').innerText = "Invalid Credentials";
+            }
+        } catch (err) { console.error(err); }
+    }
+
+    async function fetchBalance() {
+        try {
+            const res = await authFetch(`/customers/accounts/${currentUserId}/balance`);
+            if(res.ok) {
+                const bal = await res.json();
+                document.getElementById("balance").innerText = bal.toFixed(2);
+            }
+        } catch(e) { console.log("Balance fetch failed"); }
+    }
+
+    async function fetchPortfolio() {
+        // Fetch FDs
+        try {
+            const res = await authFetch(`/customers/${currentUserId}/investments/fd`);
+            if(res.ok) {
+                const fds = await res.json();
+                let html = '<table><tr><th>ID</th><th>Amt</th><th>Months</th></tr>';
+                if(fds.length === 0) html = '<small style="display:block;margin-top:5px;color:#bdc3c7">No Active FDs</small>';
+                else fds.forEach(f => html += `<tr><td>#${f.id}</td><td>$${f.amount}</td><td>${f.tenureMonths}</td></tr>`);
+                if(fds.length > 0) html += '</table>';
+                document.getElementById('fd-list').innerHTML = html;
+            }
+        } catch(e) {}
+        // Fetch RDs
+        try {
+            const res = await authFetch(`/customers/${currentUserId}/investments/rd`);
+            if(res.ok) {
+                const rds = await res.json();
+                let html = '<table><tr><th>ID</th><th>Mo.Amt</th><th>Tenure Months</th></tr>';
+                if(rds.length === 0) html = '<small style="display:block;margin-top:5px;color:#bdc3c7">No Active RDs</small>';
+                else rds.forEach(r => html += `<tr><td>#${r.id}</td><td>$${r.monthlyAmount}</td><td>${r.tenureMonths}</td></tr>`);
+                if(rds.length > 0) html += '</table>';
+                document.getElementById('rd-list').innerHTML = html;
+            }
+        } catch(e) {}
+        // Fetch Loans
+        try {
+            const res = await authFetch(`/customers/${currentUserId}/loans`);
+            if(res.ok) {
+                const loans = await res.json();
+                let html = '<table><tr><th>Amt</th><th>Status</th><th>Months</th></tr>';
+                if(loans.length === 0) html = '<small style="display:block;margin-top:5px;color:#bdc3c7">No Loans</small>';
+                else {
+                    loans.forEach(l => {
+                        let cls = l.status === 'APPROVED' ? 'bg-green' : (l.status === 'REJECTED' ? 'bg-red' : 'bg-yellow');
+                        html += `<tr><td>$${l.amount}</td><td><span class="badge ${cls}">${l.status}</span></td><td>${l.durationMonths}</td></tr>`;
+                    });
+                    html += '</table>';
+                }
+                document.getElementById('loan-list').innerHTML = html;
+            }
+        } catch(e) {}
+    }
+
+    async function register() {
+        const u = document.getElementById("reg-user").value;
+        const p = document.getElementById("reg-pass").value;
+        const e = document.getElementById("reg-email").value;
+        try {
+            const res = await fetch('/customers/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: u, password: p, email: e })
+            });
+            if (res.ok) { alert("Registration Successful! Please Login."); toggleForms('login'); }
+            else alert("Registration Failed");
+        } catch (err) {}
+    }
+
+    async function transact() {
+        const type = document.getElementById("t-type").value;
+        const amt = document.getElementById("t-amount").value;
+        const myAccId = document.getElementById("t-source-acc").value; 
+        const target = document.getElementById("t-target").value;
+
+        if(!amt || !myAccId) { alert("Enter Amount and Account ID"); return; }
+        let url = "";
+        if (type === 'DEPOSIT') url = `/customers/${myAccId}/deposit?amount=${amt}`;
+        else if (type === 'WITHDRAW') url = `/customers/${myAccId}/withdraw?amount=${amt}`;
+        else if (type === 'TRANSFER') {
+            if(!target) { alert("Enter Target ID"); return; }
+            url = `/customers/${myAccId}/fundtransfer?targetAcountId=${target}&amount=${amt}`;
+        }
+        const res = await authFetch(url, { method: 'POST' });
+        if(res.ok) { alert("Success!"); fetchBalance(); } else { alert("Failed. Check Balance."); }
+    }
+
+    async function invest() {
+        const type = document.getElementById("inv-type").value;
+        const amt = document.getElementById("inv-amount").value;
+        const months = document.getElementById("inv-months").value;
+        const body = (type === 'fd') ? { amount: amt, tenureMonths: months } : { monthlyAmount: amt, tenureMonths: months };
+        const res = await authFetch(`/customers/${currentUserId}/investment/${type}`, { method: 'POST', body: JSON.stringify(body) });
+        if(res.ok) { alert("Account Opened!"); fetchPortfolio(); } else alert("Failed.");
+    }
+
+    async function applyLoan() {
+        const amt = document.getElementById("loan-amt").value;
+        const months = document.getElementById("loan-months").value;
+        const res = await authFetch(`/customers/${currentUserId}/loan`, { method: 'POST', body: JSON.stringify({ amount: amt, durationMonths: months, interestRate: 10.5 }) });
+        if(res.ok) { alert("Applied!"); fetchPortfolio(); } else alert("Failed.");
+    }
+
+    async function calculateEMI() {
+        const amt = document.getElementById("calc-amt").value;
+        const rate = document.getElementById("calc-rate").value;
+        const months = document.getElementById("calc-months").value;
+        const res = await authFetch(`/customers/emi-calculator?amount=${amt}&rate=${rate}&months=${months}`, { method: 'GET' });
+        if(res.ok) { const val = await res.json(); document.getElementById("emi-result").innerText = val.toFixed(2); }
+    }
+
+    function logout() { 
+        localStorage.removeItem('cust_token');
+        localStorage.removeItem('cust_id');
+        localStorage.removeItem('cust_name');
+        location.reload(); 
+    }
+    
+ // --- CHAT LOGIC ---
+    async function loadChat() {
+        if(!currentUserId) return;
+        
+        const res = await authFetch(`/chat/${currentUserId}`);
+        const data = await res.json();
+        
+        const box = document.getElementById("chat-box");
+        box.innerHTML = "";
+
+        data.forEach(c => {
+            const align = c.sender === 'CUSTOMER' ? 'right' : 'left';
+            const bg = c.sender === 'CUSTOMER' ? '#007bff' : '#27ae60';
+            
+            box.innerHTML += `
+                <div style="text-align: ${align}; margin: 5px;">
+                    <span style="background: ${bg}; padding: 5px 10px; border-radius: 10px; font-size: 0.9em;">
+                        ${c.message}
+                    </span>
+                </div>
+            `;
+        });
+    }
+
+    async function sendChat() {
+        const msg = document.getElementById("chat-msg").value;
+        if(!msg) return;
+
+        await authFetch(`/chat/${currentUserId}/send?message=${encodeURIComponent(msg)}`, { method: 'POST' });
+        document.getElementById("chat-msg").value = "";
+        loadChat(); // Refresh immediately
+    }
+
+    // Auto-Refresh Chat every 3 seconds
+    setInterval(loadChat, 3000);
+    
+</script>
+</body>
+</html>

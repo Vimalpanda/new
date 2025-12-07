@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Control Panel</title>
+    <style>
+        /* --- GLOBAL LAYOUT --- */
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background-color: #34495e; 
+            margin: 0; 
+            color: #ecf0f1; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh;
+        }
+
+        /* --- HEADER --- */
+        .admin-header {
+            background-color: #2c3e50;
+            border-bottom: 3px solid #e74c3c; 
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .brand { font-size: 1.5rem; font-weight: bold; color: #e74c3c; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+        .nav-items { display: none; align-items: center; gap: 15px; } 
+        .admin-label { color: #95a5a6; font-size: 0.9em; font-weight: 600; }
+
+        /* --- FOOTER --- */
+        .admin-footer {
+            background-color: #2c3e50;
+            color: #7f8c8d;
+            text-align: center;
+            padding: 15px;
+            margin-top: auto;
+            font-size: 0.85rem;
+            border-top: 1px solid #465f76;
+        }
+
+        /* --- MAIN WRAPPER --- */
+        .main-wrapper {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- AUTH CONTAINERS --- */
+        .auth-container { 
+            width: 100%; 
+            max-width: 400px; 
+            background: #2c3e50; 
+            padding: 40px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5); 
+            text-align: center; 
+            border: 1px solid #465f76;
+        }
+        .auth-input { width: 100%; padding: 12px; margin: 10px 0; border: none; border-radius: 4px; background: #ecf0f1; color: #2c3e50; box-sizing: border-box; }
+        
+        /* --- DASHBOARD --- */
+        .dashboard { width: 100%; max-width: 1200px; display: none; }
+        
+        /* --- TABLES --- */
+        table { width: 100%; border-collapse: collapse; background: #2c3e50; border-radius: 8px; overflow: hidden; margin-bottom: 30px; border: 1px solid #465f76; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #465f76; }
+        th { background-color: #253342; color: #bdc3c7; text-transform: uppercase; font-size: 0.85em; letter-spacing: 0.5px; }
+        tr:hover { background-color: #3e5871; }
+        
+        /* --- BUTTONS --- */
+        button { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; transition: 0.2s; font-family: inherit; }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+        
+        .btn-auth { width: 100%; padding: 12px; font-size: 1rem; margin-top: 10px; background: #e74c3c; }
+        .btn-add { background: #27ae60; }
+        .btn-edit { background: #f39c12; }
+        .btn-deactivate { background: #c0392b; }
+        .btn-activate { background: #27ae60; }
+        .btn-logout { background: #95a5a6; padding: 8px 15px; }
+        .btn-approve { background: #27ae60; }
+        .btn-deny { background: #c0392b; }
+        .btn-blue { background:  rgb(0, 128, 255); }
+        
+        .link { color: #3498db; cursor: pointer; font-size: 0.9em; display: block; margin-top: 15px; }
+        .link:hover { text-decoration: underline; }
+
+        /* --- BADGES --- */
+        .badge { padding: 5px 10px; border-radius: 12px; font-size: 0.8em; font-weight: bold; }
+        .badge-active { background: #27ae60; color: white; }
+        .badge-inactive { background: #c0392b; color: white; }
+        .badge-pending { background: #f39c12; color: white; }
+        .badge-approved { background: #27ae60; color: white; }
+        .badge-rejected { background: #c0392b; color: white; }
+
+        /* --- MODAL --- */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; }
+        .modal { background: #ecf0f1; color: #2c3e50; padding: 30px; border-radius: 8px; width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .modal input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #bdc3c7; box-sizing: border-box; border-radius: 4px; }
+        .modal h2 { margin-top: 0; border-bottom: 2px solid #e74c3c; padding-bottom: 10px; display: inline-block; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        
+        h2.section-title { color: #ecf0f1; border-left: 5px solid #e74c3c; padding-left: 15px; margin-top: 40px; margin-bottom: 20px; }
+        
+        .empty-state { text-align: center; color: #95a5a6; padding: 20px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <header class="admin-header">
+        <div class="brand">
+             ADMIN CONSOLE
+        </div>
+        <div id="nav-actions" class="nav-items">
+            <span class="admin-label">System Administrator</span>
+            <button class="btn-logout" onclick="window.logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="main-wrapper">
+
+        <div id="auth-section">
+            <div id="login-form" class="auth-container">
+                <h2 style="margin-top:0; color:#e74c3c;">Admin Verification</h2>
+                <p style="color:#95a5a6; font-size:0.9em; margin-bottom:20px;">Restricted Access Only</p>
+                <input type="text" id="l-user" class="auth-input" placeholder="Username">
+                <input type="password" id="l-pass" class="auth-input" placeholder="Password">
+                <button onclick="window.login()" class="btn-auth">Secure Login</button>
+                <span class="link" onclick="window.toggleAuth('register')">Register new Admin</span>
+            </div>
+
+            <div id="register-form" class="auth-container" style="display:none">
+                <h2 style="margin-top:0; color:#3498db;">New Admin Setup</h2>
+                <input type="text" id="r-user" class="auth-input" placeholder="New Username">
+                <input type="password" id="r-pass" class="auth-input" placeholder="New Password">
+                <button onclick="window.register()" class="btn-auth" style="background:#3498db;">Create Account</button>
+                <span class="link" onclick="window.toggleAuth('login')">Back to Login</span>
+            </div>
+        </div>
+
+        <div id="dashboard" class="dashboard">
+            
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 class="section-title" style="margin-top:0">User Database</h2>
+                <button class="btn btn-add" onclick="window.openModal('add')">+ Add Customer</button>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Balance</th>
+                        <th>Queries</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="customer-table-body"></tbody>
+            </table>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 class="section-title">Loan Requests</h2>
+                <button class="btn-logout" style="background:none; color:#95a5a6; border:1px solid #95a5a6;" onclick="window.loadLoans()">↻ Refresh</button>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Loan ID</th>
+                        <th>Cust ID</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Decision</th>
+                    </tr>
+                </thead>
+                <tbody id="loan-table-body">
+                    <tr><td colspan="5" class="empty-state">Loading data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal">
+            <h2 id="modal-title">Customer Details</h2>
+            <input type="hidden" id="modal-id">
+            
+            <label style="font-weight:bold; display:block; margin-top:10px;">Username</label>
+            <input type="text" id="modal-user">
+            
+            <label style="font-weight:bold; display:block; margin-top:10px;">Email</label>
+            <input type="text" id="modal-email">
+            
+            <label id="lbl-pass" style="font-weight:bold; display:block; margin-top:10px;">Password</label>
+            <input type="password" id="modal-pass" placeholder="Enter password">
+
+            <div class="modal-actions">
+                <button class="btn-logout" onclick="window.closeModal()">Cancel</button>
+                <button class="btn-add" onclick="window.saveCustomer()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="chat-modal-overlay" class="modal-overlay">
+    <div class="modal" style="width: 500px;">
+        <h2>💬 Chat with User #<span id="chat-uid"></span></h2>
+        
+        <div id="admin-chat-box" style="height: 300px; overflow-y: scroll; background: #ecf0f1; color: #2c3e50; padding: 10px; margin-bottom: 10px; border: 1px solid #bdc3c7;">
+            </div>
+
+        <input type="text" id="admin-chat-input" placeholder="Type reply...">
+        <div class="modal-actions">
+            <button class="btn btn-logout" onclick="closeChat()">Close</button>
+            <button class="btn btn-add" onclick="sendAdminChat()">Send</button>
+        </div>
+    </div>
+</div>
+
+    <footer class="admin-footer">
+        INTERNAL USE ONLY - RESTRICTED ACCESS<br>
+        System Version 2.5.0 | MyFinBank IT Security Dept
+    </footer>
+
+<script th:inline="none">
+
+    // --- CONFIGURATION ---
+    let jwtToken = localStorage.getItem('admin_token'); // Get from storage
+    let currentMode = 'add'; 
+
+    // Auto-Login on Load
+    window.onload = function() {
+        if(jwtToken) {
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('nav-actions').style.display = 'flex';
+            window.loadCustomers(); 
+            window.loadLoans();
+        }
+    };
+
+    async function authFetch(url, options = {}) {
+        if (!options.headers) options.headers = {};
+        options.headers['Authorization'] = 'Bearer ' + jwtToken;
+        options.headers['Content-Type'] = 'application/json';
+        return fetch(url, options);
+    }
+
+    // --- AUTHENTICATION ---
+    window.toggleAuth = function(view) {
+        document.getElementById('login-form').style.display = view === 'login' ? 'block' : 'none';
+        document.getElementById('register-form').style.display = view === 'register' ? 'block' : 'none';
+    };
+
+    window.register = async function() {
+        const u = document.getElementById('r-user').value;
+        const p = document.getElementById('r-pass').value;
+        try {
+            const res = await fetch('/admins/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: u, password: p})
+            });
+            if(res.ok) { alert("Admin Registered!"); window.toggleAuth('login'); }
+        } catch(e) { console.error(e); }
+    };
+
+    window.login = async function() {
+        const u = document.getElementById('l-user').value;
+        const p = document.getElementById('l-pass').value;
+        try {
+            const res = await fetch('/admins/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: u, password: p})
+            });
+
+            if(res.ok) {
+                jwtToken = await res.text();
+                localStorage.setItem('admin_token', jwtToken); // SAVE TOKEN
+                location.reload(); 
+            } else {
+                alert("Invalid Credentials");
+            }
+        } catch(e) { console.error(e); }
+    };
+
+    window.logout = function() { 
+        localStorage.removeItem('admin_token'); // CLEAR TOKEN
+        location.reload(); 
+    };
+
+    // --- CUSTOMER MANAGEMENT ---
+    window.loadCustomers = async function() {
+        try {
+            const res = await authFetch('/admins/customers');
+            const data = await res.json();
+            const tbody = document.getElementById('customer-table-body');
+            tbody.innerHTML = ''; 
+
+            if(data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No customers found</td></tr>';
+                return;
+            }
+
+            data.forEach(c => {
+                const balance = (c.accounts && c.accounts.length > 0) ? c.accounts[0].balance : 0.0;
+                const isActive = (c.active === undefined) ? true : c.active; 
+                
+                const statusBadge = isActive 
+                    ? '<span class="badge badge-active">Active</span>' 
+                    : '<span class="badge badge-inactive">Inactive</span>';
+
+                const toggleBtn = isActive
+                    ? `<button class="btn btn-deactivate" style="font-size:0.8em" onclick="window.toggleStatus(${c.id}, false)">Deactivate</button>`
+                    : `<button class="btn btn-activate" style="font-size:0.8em" onclick="window.toggleStatus(${c.id}, true)">Activate</button>`;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${c.id}</td>
+                        <td>${c.username}</td>
+                        <td>${c.email || 'N/A'}</td>
+                        <td>$${balance}</td>
+                        <td><button class="btn btn-blue" onclick="window.openChat(${c.id})">Chat</button></td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-edit" style="font-size:0.8em" onclick="window.openEdit(${c.id}, '${c.username}', '${c.email || ''}')">Edit</button>
+                            ${toggleBtn}
+                        </td>
+                    </tr>`;
+            });
+        } catch(e) { console.error(e); }
+    };
+
+    window.toggleStatus = async function(id, newStatus) {
+        if(!confirm("Change status?")) return;
+        await authFetch(`/admins/customer/${id}/status?isActive=${newStatus}`, { method: 'PUT' });
+        window.loadCustomers();
+    };
+
+    // --- LOAN MANAGEMENT ---
+    window.loadLoans = async function() {
+        try {
+            const res = await authFetch('/admins/customer/loan/getall');
+            if(!res.ok) return;
+
+            const data = await res.json();
+            const tbody = document.getElementById('loan-table-body');
+            tbody.innerHTML = '';
+
+            if(data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No active loan requests</td></tr>';
+                return;
+            }
+
+            data.forEach(l => {
+                let badge = 'badge-pending';
+                if(l.status === 'APPROVED') badge = 'badge-approved';
+                if(l.status === 'REJECTED') badge = 'badge-rejected';
+
+                let actions = '';
+                if(l.status === 'PENDING') {
+                    actions = `
+                        <button class="btn btn-approve" style="font-size:0.8em" onclick="window.processLoan(${l.customerId}, ${l.id}, true)">Approve</button>
+                        <button class="btn btn-deny" style="font-size:0.8em" onclick="window.processLoan(${l.customerId}, ${l.id}, false)">Reject</button>
+                    `;
+                } else {
+                    actions = '<span style="color:#7f8c8d; font-size:0.9em">Processed</span>';
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${l.id}</td>
+                        <td>Cust #${l.customerId}</td>
+                        <td>$${l.amount}</td>
+                        <td><span class="badge ${badge}">${l.status}</span></td>
+                        <td>${actions}</td>
+                    </tr>
+                `;
+            });
+        } catch(e) { console.error(e); }
+    };
+
+    window.processLoan = async function(custId, loanId, decision) {
+        const actionName = decision ? "Approve" : "Reject";
+        if(!confirm(`Mark Loan #${loanId} as ${actionName}?`)) return;
+
+        try {
+            const res = await authFetch(`/admins/loan/process?customerId=${custId}&loanId=${loanId}&approve=${decision}`, { method: 'PUT' });
+            if(res.ok) { window.loadLoans(); } else { alert("Error updating loan"); }
+        } catch(e) { console.error(e); }
+    };
+
+    // --- MODAL LOGIC ---
+    window.openModal = function(mode) {
+        currentMode = mode;
+        document.getElementById('modal-overlay').style.display = 'flex';
+        if (mode === 'add') {
+            document.getElementById('modal-title').innerText = "Add New Customer";
+            document.getElementById('modal-id').value = "";
+            document.getElementById('modal-user').value = "";
+            document.getElementById('modal-email').value = "";
+            document.getElementById('modal-pass').style.display = 'block';
+            document.getElementById('lbl-pass').style.display = 'block';
+        }
+    };
+
+    window.openEdit = function(id, user, email) {
+        currentMode = 'edit';
+        document.getElementById('modal-overlay').style.display = 'flex';
+        document.getElementById('modal-title').innerText = "Edit Customer";
+        document.getElementById('modal-id').value = id;
+        document.getElementById('modal-user').value = user;
+        document.getElementById('modal-email').value = email;
+        document.getElementById('modal-pass').style.display = 'none'; 
+        document.getElementById('lbl-pass').style.display = 'none';
+    };
+
+    window.closeModal = function() {
+        document.getElementById('modal-overlay').style.display = 'none';
+    };
+
+    window.saveCustomer = async function() {
+        const id = document.getElementById('modal-id').value;
+        const user = document.getElementById('modal-user').value;
+        const email = document.getElementById('modal-email').value;
+        const pass = document.getElementById('modal-pass').value;
+        let url, method, body;
+
+        if (currentMode === 'add') {
+            url = '/admins/customer/create'; method = 'POST'; body = { username: user, email: email, password: pass };
+        } else {
+            url = `/admins/customer/${id}`; method = 'PUT'; body = { username: user, email: email };
+        }
+
+        const res = await authFetch(url, { method: method, body: JSON.stringify(body) });
+
+        if(res.ok) {
+            window.closeModal();
+            window.loadCustomers();
+        } else alert("Failed");
+    };
+    
+    
+    let chatInterval = null;
+    let currentChatUserId = null;
+
+    window.openChat = function(userId) {
+        currentChatUserId = userId;
+        document.getElementById('chat-uid').innerText = userId;
+        document.getElementById('chat-modal-overlay').style.display = 'flex';
+        
+        loadAdminChat();
+        
+        chatInterval = setInterval(loadAdminChat, 3000);
+    };
+
+    window.closeChat = function() {
+        document.getElementById('chat-modal-overlay').style.display = 'none';
+        clearInterval(chatInterval); 
+        currentChatUserId = null;
+    };
+
+    async function loadAdminChat() {
+        if(!currentChatUserId) return;
+
+        
+        const res = await authFetch(`/admins/chat/${currentChatUserId}`);
+        const data = await res.json();
+        
+        const box = document.getElementById("admin-chat-box");
+        box.innerHTML = "";
+
+        data.forEach(c => {
+            
+            const align = c.sender === 'ADMIN' ? 'right' : 'left';
+            const bg = c.sender === 'ADMIN' ? '#007bff' : '#95a5a6'; 
+            const color = 'white';
+
+            box.innerHTML += `
+                <div style="text-align: ${align}; margin: 5px;">
+                    <span style="background: ${bg}; color: ${color}; padding: 5px 10px; border-radius: 10px; font-size: 0.9em;">
+                        ${c.message}
+                    </span>
+                </div>
+            `;
+        });
+    }
+
+    window.sendAdminChat = async function() {
+        const msg = document.getElementById("admin-chat-input").value;
+        if(!msg) return;
+
+        
+        await authFetch(`/admins/chat/${currentChatUserId}/send?message=${msg}`, { 
+            method: 'POST',
+        });
+        
+        document.getElementById("admin-chat-input").value = "";
+        loadAdminChat();
+    };
+</script>
+</body>
+</html>
