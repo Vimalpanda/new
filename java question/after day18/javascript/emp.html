@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Performance Tracker</title>
+</head>
+<body>
+  <script>
+
+
+
+
+
+    const empList = [
+      { name: "Amit", joinYear: 2015, grade: "A", bonus: 10000 },
+      { name: "Sneha", joinYear: 2018, grade: "B", bonus: 8000 },
+      { name: "Ravi", joinYear: 2020, grade: "C", bonus: 5000 }
+    ];
+
+    const withYears = empList.map(emp => ({
+      ...emp,
+      years: currentYear - emp.joinYear
+    }));
+
+    const totalYearsUsingReduce = withYears.reduce((sum, emp) => sum + emp.years, 0);
+    console.log("Total Years of Service (Reduce):", totalYearsUsingReduce);
+
+    const gradeAFilter = withYears.filter(emp => emp.grade === "A");
+    console.log("Grade A Employees (Filter):", gradeAFilter);
+
+
+
+    const incrementedBonus = withYears.map(emp => ({
+      ...emp,
+      bonus: emp.bonus + (emp.bonus * 0.3)
+    }));
+
+    console.log("Updated Bonus after 30% increment (Map):", incrementedBonus);
+
+
+  </script>
+</body>
+</html>

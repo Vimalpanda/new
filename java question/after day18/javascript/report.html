@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+    <!--
+    Automate the report card to generate for students based on their marks in 3 subjects
+    Each Data is stored as an object and the entire class is an array of students.
+    1. add data type validation (where marks must be numbers or float not strings )
+    2. Validate the name as string
+    3. skip the invalid records or show warnings
+    4. compute and display the report with extra functionality like scholarship or allowance for high grade 
+    
+
+    let students = [
+    
+    {name : "" , marks :[45,67,78]},
+    {name : "" , marks :[45,"",78]},
+     {name : 234 , marks :[45,67,78]},  
+    ]
+
+    function isValidStudent(student)
+{
+    if(typeof student.name != "string"){
+    console.warn("Invalid name entered : " + student);
+    }
+}
+
+//validation for marks 
+
+function calculateAverage(marks)
+function getGrade(avg)
+
+function calculateTotalScholarship(grade)
+switch(grade)
+
+
+function generateReport(students)
+{
+display
+}
+    -->
+
+<script>
+    let students = [
+    {name : "yam" , marks :[45,67,78]},
+    {name : "sam" , marks :[45,"",78]},
+    {name : "pam" , marks :[45,67,78]}
+    ];
+
+
+    function isNumber(value) {
+      return typeof value === "number";
+    }
+
+
+    function isString(value) {
+      return typeof value === "string";
+    }
+
+
+    function isValidStudent(student) {
+      let validName = false;
+      let validMarks = true;
+
+      if (isString(student.name)) {
+        validName = true;
+      } else {
+        alert("Invalid name:", student.name);
+      }
+
+      let marks = student.marks;
+      for (let i = 0; i < marks.length; i++) {
+        if (isNumber(marks[i])) {
+          
+        } else {
+          alert("Invalid mark for", student.name, ":", marks[i]);
+          validMarks = false;
+          break;
+        }
+      }
+
+      if (validName && validMarks) {
+        return true;
+      } else {
+        alert("Skipping invalid record:", student);
+        return false;
+      }
+    }
+
+    
+    function calculateAverage(marks) {
+      let total = 0;
+      for (let i = 0; i < marks.length; i++) {
+        total = total + marks[i];
+      }
+      return total / marks.length;
+    }
+
+    function getGrade(avg){
+        if (avg >= 90) return "A+";
+        else if (avg >=80) return "B";
+        else if (avg >=70) return "C";
+        else if (avg >=60) return "D";
+        else if (avg >=50) return "E";
+        else return "F";    
+
+    }
+
+    function calculateTotalScholarship(grade) {
+      switch (grade) {
+        case "A+":
+          return "10000 Scholarship";
+        case "A":
+            return "8000 Scholarship";
+        case "B":
+            return "6000 Scholarship";
+        case "C":
+            return "4000 Scholarship";
+        default:
+            return "No Scholarship";
+      }
+    }
+
+    function generateReport(students){
+        console.log("Student Report Card");
+
+        for (let i = 0; i < students.length; i++ ){
+            let student = student[i];
+            if (isValidStudent(student)){
+                let avg = calculateAverage(students.marks);
+                let grade = getGrade(avg);
+                let scholarship = calculateTotalScholarship(grade);
+                console.log("Name:" + student.name);
+                console.log("Marks:" + student.marks);
+                console.log("Average:" + avg);
+                console.log("Grade:" + grade);
+                console.log("Scholarship:" + scholarship);
+
+
+
+
+
+            }
+        }
+        console.
+    }
+
+
+
+
+
+
+
+
+</script>
+
+</body>
+</html>

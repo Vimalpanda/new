@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spring Flowers School - Student Management</title>
+
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      background-color: #f5deb3; 
+      color: #333;
+    }
+
+    header {
+      background-color: #8b4513;
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    header img {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      margin-right: 15px;
+    }
+
+    .school-name {
+      display: flex;
+      align-items: center;
+    }
+
+    header h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    nav {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    nav button {
+      background-color: #fff8dc;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #5a2d0c;
+    }
+
+    nav button:hover {
+      background-color: #deb887;
+    }
+
+    .hero {
+      background-color: #ffe4c4; 
+      padding: 60px 20px;
+      text-align: left;
+    }
+
+    .hero h1 {
+      color: #5a2d0c;
+      margin-bottom: 10px;
+    }
+
+
+    #student, #timetable {
+      display: none;
+      background-color: #fff8dc;
+      width: 70%;
+      margin: 30px 0 30px 30px; 
+      padding: 20px;
+      border-radius: 15px;
+      border: 2px solid #deb887;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      text-align: left;
+    }
+
+    #student img {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid #8b4513;
+      margin-bottom: 10px;
+    }
+
+    #student h3 {
+      color: #5a2d0c;
+      margin-bottom: 5px;
+    }
+
+    footer {
+      background-color: #8b4513;
+      color: white;
+      padding: 10px 20px;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      border: 1px solid #deb887;
+      text-align: center;
+      padding: 10px;
+    }
+
+    th {
+      background-color: #8b4513;
+      color: white;
+    }
+
+    
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="school-name">
+      <img src="https://th.bing.com/th/id/OIP.kb8ZMQftPVPpsnJ38_AN-AHaFS?w=285&h=204&c=7&r=0&o=7&cb=ucfimgc2&dpr=1.5&pid=1.7&rm=3" alt="Blue Flower Logo">
+      <h2>Spring Flowers School</h2>
+    </div>
+
+    <nav>
+      <button onclick="showProfile()">Student Profile</button>
+      <button onclick="showTimeTable()">Time Table</button>
+    </nav>
+  </header>
+
+  <section class="hero text-start">
+    <h1>Welcome to Spring Flowers School</h1>
+    <p>Empowering Future Engineers Through Technology</p>
+  </section>
+
+
+  <div id="student" class="card p-3">
+    <img src="https://cdn-icons-png.flaticon.com/512/2922/2922506.png" alt="Student Photo">
+    <h3>Vimal Panda</h3>
+    <p>Course: B.Tech - Computer Science & Engineering</p>
+    <p>Semester: 5th</p>
+    <p>Roll No: 2128119</p>
+    <p>Email: vimalpanda3@gmail.com</p>
+  </div>
+
+
+  <div id="timetable" class="card p-3">
+    <h3 class="mb-3">B.Tech CSE - Weekly Time Table</h3>
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Day</th>
+          <th>9:00 - 10:00</th>
+          <th>10:00 - 11:00</th>
+          <th>11:15 - 12:15</th>
+          <th>1:15 - 2:15</th>
+          <th>2:15 - 3:15</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Monday</td>
+          <td>C Programming</td>
+          <td>Data Structures</td>
+          <td>Digital Logic</td>
+          <td>Python Lab</td>
+          <td>DBMS</td>
+        </tr>
+        <tr>
+          <td>Tuesday</td>
+          <td>DBMS</td>
+          <td>OOPS in Java</td>
+          <td>Discrete Mathematics</td>
+          <td>Web Development</td>
+          <td>Data Structures Lab</td>
+        </tr>
+        <tr>
+          <td>Wednesday</td>
+          <td>Operating Systems</td>
+          <td>DBMS</td>
+          <td>Python Programming</td>
+          <td>OOPS in Java</td>
+          <td>Minor Project</td>
+        </tr>
+        <tr>
+          <td>Thursday</td>
+          <td>Computer Networks</td>
+          <td>Data Structures</td>
+          <td>Web Development</td>
+          <td>Python Lab</td>
+          <td>Open Elective</td>
+        </tr>
+        <tr>
+          <td>Friday</td>
+          <td>OOPS in Java</td>
+          <td>DBMS Lab</td>
+          <td>Operating Systems</td>
+          <td>Computer Networks</td>
+          <td>Seminar</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <footer>
+     All Rights Reserved. Unauthorized use or distribution prohibited.
+  </footer>
+
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    function showProfile() {
+      document.getElementById("student").style.display = "block";
+      document.getElementById("timetable").style.display = "none";
+    }
+
+    function showTimeTable() {
+      document.getElementById("timetable").style.display = "block";
+      document.getElementById("student").style.display = "none";
+    }
+  </script>
+
+</body>
+</html>

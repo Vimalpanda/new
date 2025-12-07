@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Tasks</title>
+</head>
+<body>
+
+<h2>My Assigned Tasks</h2>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Update Status</th>
+    </tr>
+
+    <tr th:each="task : ${tasks}">
+        <td th:text="${task.id}"></td>
+        <td th:text="${task.title}"></td>
+        <td th:text="${task.description}"></td>
+
+        <td th:text="${task.status}"></td>
+
+        <td>
+            <form th:action="@{'/tasks/status/' + ${task.id}}" method="post">
+                <select name="status">
+                    <option value="OPEN">OPEN</option>
+                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                    <option value="COMPLETED">COMPLETED</option>
+                </select>
+
+                <button type="submit">Update</button>
+            </form>
+        </td>
+    </tr>
+
+</table>
+
+<br>
+<a href="/tasks">Back to All Tasks</a>
+
+</body>
+</html>
